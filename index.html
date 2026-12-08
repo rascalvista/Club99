@@ -186,6 +186,14 @@
   #whoblock.first .addrow{margin-top:0}
   #whoblock.first #h-who,#whoblock.first #players{display:none}
   #whoblock.first #addbtn{background:#ffcc33;color:#1a1a1a;font-weight:900;padding:12px 16px;box-shadow:0 3px 0 #b8901a}
+
+  /* Round, separated touch targets on the game keypad. */
+  #pad{--key-size:clamp(48px,min(22vw,10.5dvh,88px),88px);grid-template-columns:repeat(3,var(--key-size));justify-content:center;column-gap:clamp(16px,5vw,25px);row-gap:clamp(10px,1.8dvh,18px)}
+  #pad button{width:var(--key-size);height:var(--key-size);padding:0;border-radius:50%;display:grid;place-items:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-size:clamp(1.5rem,5.5vw,2.4rem)}
+  #pad button.ok,#pad button.del{font-size:clamp(1.1rem,4.5vw,1.6rem)}
+  #pad button:active{transform:scale(.94)}
+  @media(max-height:500px) and (orientation:landscape){#pad{--key-size:48px;column-gap:18px;row-gap:9px}}
+
 </style>
 </head>
 <body>
