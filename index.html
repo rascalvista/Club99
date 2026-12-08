@@ -202,7 +202,7 @@
 #s-game #pad button{touch-action:none}
 
 </style>
-</head>
+<meta name="app-build" content="1.6"><link rel="manifest" href="./manifest.webmanifest"></head>
 <body>
 <canvas id="confetti"></canvas>
 <div class="app">
@@ -1159,5 +1159,25 @@
   document.addEventListener('beforeinput',e=>{if(active()&&['historyUndo','historyRedo'].includes(e.inputType)&&e.cancelable)e.preventDefault()});
 })();
 </script>
-</body>
+<script>
+/* Quiet update checks, never interrupt a timed game. */
+(function(){
+ if(!('serviceWorker' in navigator))return;
+ const build=document.querySelector('meta[name="app-build"]').content,root=new URL('./',location.href);
+ let last=0,busy=false,pending=false,reloading=false;
+ function safe(){return !!document.querySelector('#s-start.on')&&!document.querySelector('#modal.on')&&!document.activeElement?.matches('input,textarea,[contenteditable=true]')}
+ function apply(){if(!pending||reloading||document.hidden||!safe())return;reloading=true;location.reload()}
+ async function check(force=false){
+  if(document.hidden||busy||(!force&&Date.now()-last<20000))return;
+  last=Date.now();busy=true;
+  try{const u=new URL('index.html',root);u.searchParams.set('update-check',Date.now().toString());const r=await fetch(u,{cache:'no-store'});if(r.ok){const doc=new DOMParser().parseFromString(await r.text(),'text/html');const latest=doc.querySelector('meta[name="app-build"]')?.content;if(latest&&latest!==build)pending=true}}
+  catch{}finally{busy=false}apply();
+ }
+ navigator.serviceWorker.register(new URL('sw.js',root),{scope:root.pathname,updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});check()}).catch(()=>{check()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){apply();check()}});
+ window.addEventListener('pageshow',()=>{apply();check()});
+ window.addEventListener('online',()=>check(true));
+ document.addEventListener('click',()=>setTimeout(apply,0));
+})();
+</script></body>
 </html>

@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "99 Club",
+  "short_name": "99 Club",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1d3a",
+  "theme_color": "#0f1d3a",
+  "lang": "cs",
+  "icons": [
+    {
+      "src": "stopky-99.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
