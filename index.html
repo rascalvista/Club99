@@ -194,6 +194,14 @@
   #pad button:active{transform:scale(.94)}
   @media(max-height:500px) and (orientation:landscape){#pad{--key-size:48px;column-gap:18px;row-gap:9px}}
 
+
+/* Prevent accidental browser gestures during arithmetic play only. */
+#s-game,#s-game *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#s-game{touch-action:pan-y;overscroll-behavior:contain}
+#s-game #pad,#s-game #pad *{touch-action:none}
+#s-game button{touch-action:manipulation}
+#s-game #pad button{touch-action:none}
+
 </style>
 </head>
 <body>
@@ -796,7 +804,7 @@
   // ---------- hra ----------
   let prob=null,input="",correct=0,wrong=0,mistakes=[],left=0,timerId=null,running=false,last="",gameMode=5,gameOp="x";
 
-  function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id)); window.scrollTo(0,0); }
+  function show(id){ if(id==="s-game" && document.activeElement?.matches("input,textarea,[contenteditable=true]")) document.activeElement.blur(); document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id)); window.scrollTo(0,0); }
 
   const R=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
   function genProblem(op){
@@ -1131,6 +1139,22 @@
   renderStart();
 })();
 
+</script>
+
+<script>
+(function(){
+  const game=document.getElementById('s-game');
+  const active=()=>game.classList.contains('on');
+  const cancel=e=>{if(active()&&e.cancelable)e.preventDefault()};
+  game.addEventListener('contextmenu',cancel);
+  game.addEventListener('selectstart',cancel);
+  game.addEventListener('dblclick',cancel);
+  game.addEventListener('dragstart',cancel);
+  for(const name of ['gesturestart','gesturechange','gestureend'])document.addEventListener(name,cancel,{passive:false});
+  document.addEventListener('touchstart',e=>{if(active()&&e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+  document.addEventListener('touchmove',e=>{if(active()&&e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+  document.addEventListener('beforeinput',e=>{if(active()&&['historyUndo','historyRedo'].includes(e.inputType)&&e.cancelable)e.preventDefault()});
+})();
 </script>
 </body>
 </html>
